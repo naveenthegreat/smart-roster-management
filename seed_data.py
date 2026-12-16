@@ -279,10 +279,10 @@ def seed_database():
 
         print("Sample data inserted successfully!")
 
-    except Exception as error:
+    except Exception:
 
         conn.rollback()
-        print("Error:", error)
+        raise
 
     finally:
 

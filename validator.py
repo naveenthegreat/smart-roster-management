@@ -11,7 +11,8 @@ from database import get_connection
 from scheduler import (
     get_month_dates,
     is_process_open,
-    get_required_staff
+    get_required_staff,
+    load_staffing_rules
 )
 
 
@@ -100,52 +101,20 @@ def check_staffing(
     assignments,
     roster_lookup,
     holiday_dates,
-    employee_names
+    employee_names,
+    staffing_rules=None,
+    blocked=None
 ):
 
     conflicts = []
 
-    blocked = get_overlapping_assignments(
-        dates,
-        processes,
-        assignments,
-        roster_lookup,
-        holiday_dates
-    )
-    process_map = {
-        row["brand_process_id"]: row
-        for _, row in processes.iterrows()
-    }
+    if staffing_rules is None:
+        staffing_rules = load_staffing_rules()
 
-    for emp_id, group in assignments.groupby("employee_id"):
-        employee_assignments = group.to_dict("records")
-
-        for current_date in dates:
-            date_string = current_date.isoformat()
-            if roster_lookup.get((emp_id, date_string)) != "W":
-                continue
-
-            active_assignments = [
-                assignment
-                for assignment in employee_assignments
-                if is_process_open(
-                    process_map[assignment["brand_process_id"]],
-                    current_date,
-                    holiday_dates
-                )
-            ]
-
-            for first, second in combinations(active_assignments, 2):
-                if (
-                    first["start_time"] < second["end_time"]
-                    and second["start_time"] < first["end_time"]
-                ):
-                    blocked.add(
-                        (emp_id, first["brand_process_id"], date_string)
-                    )
-                    blocked.add(
-                        (emp_id, second["brand_process_id"], date_string)
-                    )
+    if blocked is None:
+        blocked = get_overlapping_assignments(
+            dates, processes, assignments, roster_lookup, holiday_dates
+        )
 
     assigned_employees = (
         assignments.groupby("brand_process_id")
@@ -171,7 +140,7 @@ def check_staffing(
                 continue
 
             required = get_required_staff(
-                process, current_date
+                process, current_date, staffing_rules
             )
 
             available = []
@@ -419,10 +388,20 @@ def check_multiple_brand_impact(
     assignments,
     roster_lookup,
     holiday_dates,
-    employee_names
+    employee_names,
+    staffing_rules=None,
+    blocked=None
 ):
 
     conflicts = []
+
+    if staffing_rules is None:
+        staffing_rules = load_staffing_rules()
+
+    if blocked is None:
+        blocked = get_overlapping_assignments(
+            dates, processes, assignments, roster_lookup, holiday_dates
+        )
 
     process_map = {
         row["brand_process_id"]: row
@@ -463,13 +442,13 @@ def check_multiple_brand_impact(
                     continue
 
                 required = get_required_staff(
-                    process, current_date
+                    process, current_date, staffing_rules
                 )
 
                 available = sum(
                     roster_lookup.get(
                         (other_id, date_string)
-                    ) == "W"
+                    ) == "W" and (other_id, bp_id, date_string) not in blocked
                     for other_id in assigned_employees.get(
                         bp_id, []
                     )
@@ -634,6 +613,11 @@ def validate_roster(year, month, overrides=None):
     if overrides:
         roster_lookup.update(overrides)
 
+    staffing_rules = load_staffing_rules()
+    blocked = get_overlapping_assignments(
+        dates, processes, assignments, roster_lookup, holiday_dates
+    )
+
     conflicts = []
 
     conflicts.extend(
@@ -643,7 +627,9 @@ def validate_roster(year, month, overrides=None):
             assignments,
             roster_lookup,
             holiday_dates,
-            employee_names
+            employee_names,
+            staffing_rules=staffing_rules,
+            blocked=blocked
         )
     )
 
@@ -675,7 +661,9 @@ def validate_roster(year, month, overrides=None):
             assignments,
             roster_lookup,
             holiday_dates,
-            employee_names
+            employee_names,
+            staffing_rules=staffing_rules,
+            blocked=blocked
         )
     )
 

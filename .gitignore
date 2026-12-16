@@ -18,3 +18,17 @@ __pycache__/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Additional local environment and database files
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+.coverage
+htmlcov/
