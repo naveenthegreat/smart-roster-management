@@ -10,7 +10,8 @@ from scheduler import (
     get_roster_view,
     get_month_dates,
     is_process_open,
-    get_required_staff
+    get_required_staff,
+    load_staffing_rules
 )
 
 from validator import validate_roster
@@ -30,21 +31,6 @@ COLORS = {
 def color_status(value):
 
     return COLORS.get(value, "")
-
-
-def show_coverage(year, month):
-
-    roster = get_roster_view(year, month)
-    day_columns = [c for c in roster.columns if isinstance(c, int)]
-
-    if roster.empty or not day_columns:
-        st.info("No coverage data available for this month.")
-        return
-
-    coverage = roster[day_columns].eq("W").sum()
-    coverage.index = coverage.index.map(str)
-    st.subheader("Daily Staff Coverage")
-    st.bar_chart(coverage.rename("Working staff"))
 
 
 def show():
@@ -309,6 +295,7 @@ def show_coverage(year, month):
         holiday_dates
     )
 
+    staffing_rules = load_staffing_rules()
     records = []
 
     for _, process in processes.iterrows():
@@ -339,7 +326,7 @@ def show_coverage(year, month):
         ] if not working.empty else working
 
         required = (
-            get_required_staff(process, selected_date)
+            get_required_staff(process, selected_date, staffing_rules)
             if active else 0
         )
 

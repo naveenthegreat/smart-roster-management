@@ -1,240 +1,118 @@
 # Smart Roster Management System
 
-Smart Roster Management System is a web application that I developed to manage employee schedules, brand coverage and resource assignments. It helps generate monthly rosters, find scheduling conflicts and understand how changes in an employee's schedule can affect different brands and processes.
+A Python and Streamlit application for planning employee schedules across teams, brands and business processes. It generates monthly rosters, identifies coverage gaps and helps managers review schedule changes before saving them.
 
-## Live Application
+[Try the live demo](https://smart-roster-management-system.streamlit.app/) · [Report a bug](https://github.com/naveenthegreat/smart-roster-management/issues/new) · [Contributing](CONTRIBUTING.md)
 
-https://smart-roster-management-system.streamlit.app/
+> The demo is for evaluation with fictional data only. The application does not yet include authentication, access control or a production-grade shared database. Do not enter real employee records into a public deployment.
 
-## Problem Statement
+## Features
 
-Managing employee schedules manually can be difficult when a company handles multiple brands, processes and teams.
+- Manage employees, operational pods, brands, processes and staffing requirements.
+- Record approved leaves, holidays, weekly offs and employee availability.
+- Generate a monthly roster using a rule-based scheduler.
+- View schedules by company, pod, brand, process or employee.
+- Flag zero coverage, insufficient staffing, overlapping assignments, availability violations and weekly rest issues.
+- Preview the impact of manual roster changes before saving them.
+- Download roster and conflict reports as CSV files.
 
-Every employee may have different weekly offs, approved leaves, holidays and work responsibilities. Sometimes, an employee may also be assigned to multiple brands or processes at the same time.
+## Quick start
 
-I developed this application to manage all these things in one place. It helps managers generate monthly rosters, check employee availability and identify scheduling problems before finalizing the roster.
+Use Python 3.12, Git and a virtual environment.
 
-## Key Features
-
-- Manage employees, brands, processes and pods.
-- Configure brand working rules and staffing requirements.
-- Manage employee leaves, holidays and weekly-off preferences.
-- Automatically generate monthly rosters with different viewing options.
-- Check coverage for single-resource and multi-resource brands.
-- Detect staffing shortages, overlapping shifts and other scheduling conflicts.
-- Manually edit rosters and check the impact before saving changes.
-- Download rosters and conflict reports in CSV format.
-
-## Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Python | Backend and scheduling logic |
-| Streamlit | Web application interface |
-| SQLite | Database storage |
-| SQL | Database operations |
-| Pandas | Data handling and analysis |
-| Plotly | Charts and data visualization |
-| Pytest | Testing application functions |
-| Git and GitHub | Version control and code management |
-| Streamlit Community Cloud | Hosting the application |
-
-## Sample Dataset
-
-I used fictional employee and brand data to build and demonstrate this application.
-
-| Entity | Total Records |
-|---|---:|
-| Employees | 30 |
-| Brands | 25 |
-| Operational Pods | 5 |
-| Process Types | 4 |
-| Brand Processes | 60 |
-| Resource Assignments | 66 |
-| Single-resource Brands | 20 |
-| Multi-resource Brands | 5 |
-
-Around 80% of the brands have a single dedicated employee, while the remaining 20% have multiple employees assigned to them.
-
-The sample data also includes approved leaves, overlapping shifts, compensatory offs and different holiday requirements. These were included to test how the application handles different scheduling problems.
-
-## Application Modules
-
-The application is divided into eight main sections:
-
-1. **Dashboard:** Shows an overview of employees, brands, pods and processes using charts and statistics.
-2. **Employees:** Manages employee details and weekly-off preferences.
-3. **Brands & Processes:** Manages brands, processes, operating rules and resource assignments.
-4. **Pods & Teams:** Displays operational teams, team leaders and team members.
-5. **Leave & Holidays:** Manages employee leaves, compensatory offs and public holidays.
-6. **Generate Roster:** Generates monthly employee schedules based on the available data and working rules.
-7. **Edit Roster:** Allows managers to make changes and check their impact before saving.
-8. **Conflict Reports:** Displays scheduling conflicts, their severity and possible solutions.
-
-
-## System Architecture
-
-Instead of writing the entire application in a single Python file, I divided it into different files based on their responsibilities. This made the project easier to understand, manage, test and update.
-
-| File | Responsibility |
-|---|---|
-| app.py | Starts the application and manages navigation |
-| database.py | Creates database tables and manages database connections |
-| seed_data.py | Adds fictional sample data |
-| scheduler.py | Generates monthly employee rosters |
-| validator.py | Checks and identifies scheduling conflicts |
-| coverage_engine.py | Detects overlapping employee assignments |
-| roster_editor.py | Handles manual roster changes and impact analysis |
-| ui_helpers.py | Contains reusable database operations |
-| views/ | Contains individual application pages |
-| tests/ | Contains automated test cases |
-
-## Local Installation
-
-Follow these commands to run the application locally using Windows PowerShell.
-
-```powershell
+```bash
 git clone https://github.com/naveenthegreat/smart-roster-management.git
 cd smart-roster-management
+python -m venv .venv
+```
 
-python -m venv venv
-.\venv\Scripts\Activate.ps1
+Activate the environment using the appropriate command:
 
-pip install -r requirements.txt
+| Platform | Command |
+| --- | --- |
+| Windows PowerShell | `.\.venv\Scripts\Activate.ps1` |
+| macOS or Linux | `source .venv/bin/activate` |
 
+```bash
+python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-The application automatically creates the database and loads the sample data.
+Open http://localhost:8501. On first startup, the application creates a local SQLite database (`roster.db`) and adds fictional sample data. The database is excluded from version control.
 
-Open `http://localhost:8501` in your browser.
+### Try your first roster
 
-## How to Use the Application
+1. Open **Dashboard** and review the example workforce.
+2. In **Generate Roster**, select December of the year the database was first seeded and generate a roster.
+3. Review coverage and open **Conflict Reports** to see why some assignments need attention.
+4. Open **Edit Roster**, preview a change and review new or resolved conflicts.
+5. Download a roster or conflict report as CSV.
 
-1. Open the Dashboard to check the overall workforce information.
-2. Review employees, brands, processes and operational pods.
-3. Set the operating rules and staffing requirements.
-4. Add employee leaves, holidays and availability details.
-5. Select a month and year.
-6. Click on Generate Roster.
-7. Review employee schedules and brand coverage.
-8. Open Conflict Reports to check scheduling problems.
-9. Use Edit Roster to make changes and understand their impact.
-10. Download the roster or conflict report if required.
+The seed includes 30 employees, 25 brands, 5 pods, 4 process types, 60 brand processes and 66 resource assignments. Some assignments intentionally overlap so you can explore conflict handling. Generating an existing month's roster replaces that month's saved entries and manual changes.
 
-For demonstration purposes, December 2026 is the recommended month because the sample data includes scheduling scenarios for this month.
-
-## Roster Status Codes
-
-The application uses the following codes to represent employee availability.
+## Roster statuses
 
 | Code | Meaning |
-|---|---|
+| --- | --- |
 | W | Working |
-| O | Weekly Off |
-| L | Leave |
-| H | Public Holiday |
-| C | Compensatory Off |
+| O | Weekly off |
+| L | Approved leave |
+| H | Public holiday |
+| C | Compensatory off |
 | U | Unavailable |
 
-## Scheduling Approach
+## How it works
 
-The main problem in generating a roster is managing employee availability and meeting the staffing requirements of different brands. Every employee has different weekly offs, leaves and work responsibilities.
+```mermaid
+flowchart LR
+    A[SQLite workforce data] --> B[Rule-based scheduler]
+    B --> C[Monthly roster]
+    C --> D[Coverage and conflict validation]
+    D --> E[Manager review and CSV export]
+    E --> F[Preview manual edits]
+    F --> C
+```
 
-To solve this problem, I used a rule-based scheduling approach. The scheduler first collects the required data from the database and gives priority to approved leaves and mandatory holidays. After that, it assigns weekly offs based on employee preferences.
+| Module | Responsibility |
+| --- | --- |
+| `app.py`, `views/` | Streamlit interface and navigation |
+| `database.py`, `seed_data.py` | SQLite tables and fictional examples |
+| `scheduler.py` | Monthly roster generation and staffing rules |
+| `coverage_engine.py` | Detect conflicting shift assignments |
+| `validator.py` | Staffing, availability and conflict reports |
+| `roster_editor.py` | Preview and safely save manual roster changes |
+| `tests/` | Unit and database integration tests |
 
-If a weekly off causes a staffing shortage, the scheduler tries to move it to another day within the same week without creating another shortage. Once the roster is generated, the validator checks for conflicts and reports them to the manager.
+The scheduler gives priority to approved leave and applicable holidays, then assigns preferred weekly offs. It tries moving a weekly off within the same week when doing so avoids a staffing shortage. The validator independently reports unresolved problems, including overlapping shifts. It is not a global optimization solver: managers must review conflicts before approving schedules.
 
-## Assessment Questions
+For database relationships, design decisions and the original assessment answers, see [design notes](docs/design-notes.md).
 
-### 1. How are employees, brands, processes and pods related?
+## Tests
 
-In this project, one employee can work for multiple brands and one brand can have multiple processes. To manage these relationships, I used SQLite as a relational database.
+Run from the repository root:
 
-Every employee belongs to a pod and each pod has a team leader. The `brand_processes` table connects brands with their processes and stores their operating rules and staffing requirements.
+```bash
+python -m pytest -q
+```
 
-I used the `assignments` table to connect employees with brand processes through a many-to-many relationship. This means multiple employees can work on the same process and one employee can also handle multiple processes. There are separate tables for leaves, holidays, staffing requirements and roster records.
+Tests cover calendar rules, required staffing, zero coverage, overlapping shifts, rest days, conflict comparison and the roster generation/editing workflow. The integration test uses a temporary SQLite database, not your application's existing database.
 
-### 2. How does the roster generation logic work?
+## Roadmap
 
-Before generating a roster, we need to check employee availability and staffing requirements for each process.
+- Suggest qualified backup employees when coverage is insufficient.
+- Improve scheduling optimization and weekly rest checks across month boundaries.
+- Add authentication, role-based access and a roster change history.
+- Support persistent multi-user storage.
+- Expand UI, performance and scheduling edge-case tests.
 
-First, the scheduler collects the required data from the database and assigns daily work statuses based on employee leaves, holidays and weekly-off preferences.
+## Contributing and security
 
-If there is a staffing shortage, the scheduler tries to adjust weekly offs within the same week without creating another shortage. For this, I used a greedy approach.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, testing and contribution guidelines and [SECURITY.md](SECURITY.md) for responsible reporting. Contributions and real-world feedback are welcome; please use fictional or anonymized examples.
 
-Once the roster is generated, it is saved in the database and the validator checks for any remaining conflicts, which the manager can review.
+## License
 
-### 3. How does the system handle single-resource and multi-resource brands?
-
-A single-resource brand depends on one employee, whereas a multi-resource brand has multiple employees assigned to it.
-
-If an employee is unavailable, the system checks whether the available employees can meet the minimum staffing requirement for each process. Employees with overlapping assignments are not counted as confirmed coverage for the affected processes.
-
-### 4. What happens when the only assigned employee becomes unavailable?
-
-In this situation, the system checks whether any other assigned employee is available to handle the process.
-
-If no employee is available, it generates a Zero Coverage conflict and marks it as critical. The manager can then assign a backup employee or change the resource assignments without overriding approved leaves or mandatory restrictions.
-
-### 5. How are scheduling conflicts and insufficient staffing handled?
-
-Even after generating a roster, there can be some problems like staffing shortages, overlapping shifts or employee unavailability. To identify these problems, I created a separate validation module.
-
-The system detects the following conflicts:
-
-- Zero Coverage
-- Insufficient Staffing
-- Shift Overlap
-- Availability Violation
-- Missing Roster
-- Multiple Brand Impact
-- Weekly Off Preference Changed
-- Weekly Rest Violation
-
-I divided these conflicts into two categories, Critical and Warning. Critical conflicts need to be resolved before approving the roster, while warnings need to be reviewed. The Conflict Reports page shows the reason for the conflict, affected employee, brand, process and suggested action.
-
-### 6. Which decisions are automated and which remain under human control?
-
-According to me, automating everything is not a good idea in this type of application because there are some situations where a manager needs to make the decision.
-
-For example, if an employee is unavailable and there is no backup employee, the system can identify the problem but the manager should decide how to handle it.
-
-So in this project, I automated things like roster generation, weekly-off adjustments, coverage calculation and conflict detection. Things like assigning employees to brands, setting staffing requirements and making manual changes are under the manager's control.
-
-I also added an Impact Analysis feature where the manager can see what will happen if a particular change is made to the roster. It compares the conflicts before and after the change.
-
-The reason behind adding this feature was to help the manager understand the impact before saving any changes.
-
-### 7. How would the system scale if the number of employees and brands doubled?
-
-If the number of employees and brands doubles, the system will have more data to process and more conflicts to check.
-
-Since I divided the project into separate modules, adding more employees, brands and processes does not require changing the entire application.
-
-However, I would need to improve some areas like database queries and the scheduling algorithm. I would also add database indexes to improve query performance.
-
-Currently, I am using SQLite, but for a larger application with multiple users, I would prefer PostgreSQL. I would also explore constraint-based scheduling to handle more complex scheduling requirements.
-
-### 8. If I had one additional week to work on this, what would I improve first?
-
-If I had one more week to work on this project, the first thing I would improve is the scheduling algorithm because the current algorithm can generate a roster but cannot resolve all the conflicts.
-
-I would also like to add a feature that suggests backup employees whenever there is a staffing shortage.
-
-Some other improvements would be:
-
-- Better distribution of weekly offs.
-- User login and role-based access.
-- Maintaining a history of roster changes.
-- Permanent cloud database storage using PostgreSQL.
-- Better employee rest and availability checks.
-- Support for multiple users.
-- More testing with different scheduling situations.
-
-My main priority would be reducing conflicts and making the application more suitable for actual business use.
-
+A license has not yet been selected. Contact the maintainer before distributing or reusing the source.
 
 ## Author
 
-**Naveen Kumar Sharanappa Nayak**
+Naveen Kumar Sharanappa Nayak

@@ -2,7 +2,6 @@
 import streamlit as st
 from pathlib import Path
 
-from database import create_tables
 from seed_data import seed_database
 
 from views import (
@@ -27,7 +26,7 @@ logo_exists = LOGO_PATH.exists()
 # Page configuration
 st.set_page_config(
     page_title="Smart Roster Management",
-    page_icon=str(LOGO_PATH),
+    page_icon=str(LOGO_PATH) if logo_exists else "📅",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -37,7 +36,6 @@ st.set_page_config(
 @st.cache_resource
 def initialize_database():
 
-    create_tables()
     seed_database()
 
     return True

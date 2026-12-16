@@ -169,6 +169,8 @@ def adjust_weekly_offs(
     holiday_dates
 ):
 
+    staffing_rules = load_staffing_rules()
+
     process_map = {
         p["brand_process_id"]: p
         for _, p in brand_processes.iterrows()
@@ -193,7 +195,7 @@ def adjust_weekly_offs(
         ):
             return 0
 
-        required = get_required_staff(process, day)
+        required = get_required_staff(process, day, staffing_rules)
 
         available = sum(
             roster.get((emp_id, day)) == "W"
