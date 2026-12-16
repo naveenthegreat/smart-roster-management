@@ -48,7 +48,7 @@ def show():
             "U": "Unavailable"
         }
 
-        if options:
+        if employee_options:
 
             with st.form("add_leave"):
 

@@ -24,6 +24,9 @@ def test_sample_roster_pages(tmp_path, monkeypatch):
         for name in ("Employees", "Brands & Processes", "Pods & Teams", "Leave & Holidays"):
             open_page(name)
 
+        employee = next(item for item in app.selectbox if item.label == "Employee")
+        assert "Rahul Sharma" in employee.options
+
         open_page("Generate Roster")
         generate = next(b for b in app.button if b.label == "Generate Roster")
         generate.click().run()
