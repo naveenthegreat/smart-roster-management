@@ -6,6 +6,12 @@ A Python and Streamlit application for planning employee schedules across teams,
 
 > The demo is for evaluation with fictional data only. The application does not yet include authentication, access control or a production-grade shared database. Do not enter real employee records into a public deployment.
 
+## Try a staffing scenario
+
+Use a fresh local demo database. Generate December for the year you first started the app and find Rahul Sharma on 4 December. His approved leave should appear as **L**. Open **Conflict Reports** and review the coverage for UrbanStyle that day. If you try to change his status to working in **Edit Roster**, the preview should reject the change.
+
+[Report what happened](https://github.com/naveenthegreat/smart-roster-management/issues/new?template=bug_report.md) if your result differs. Include the year and steps using fictional data only.
+
 ## Features
 
 - Manage employees, operational pods, brands, processes and staffing requirements.
@@ -85,7 +91,18 @@ flowchart LR
 
 The scheduler gives priority to approved leave and applicable holidays, then assigns preferred weekly offs. It tries moving a weekly off within the same week when doing so avoids a staffing shortage. The validator independently reports unresolved problems, including overlapping shifts. It is not a global optimization solver: managers must review conflicts before approving schedules.
 
-For database relationships, design decisions and the original assessment answers, see [design notes](docs/design-notes.md).
+## Design decisions
+
+1. **Data model.** Employees belong to pods. Brand processes store working rules and staffing requirements. Assignments link employees to those processes and record shift times.
+2. **Scheduling.** The scheduler builds daily statuses, attempts weekly-off swaps and saves the month. A separate validator reports unresolved conflicts.
+3. **Coverage.** Each open process has a minimum headcount. An employee with overlapping shifts cannot count as confirmed coverage for those assignments.
+4. **Single-person teams.** If the only assigned employee is unavailable on a working day, the report flags zero coverage so a manager can arrange a backup.
+5. **Conflicts.** Critical findings include shortages, missing entries and shift overlaps. Warnings flag issues such as a moved weekly off or an absence affecting several brands.
+6. **Human review.** Managers set staffing policies and choose reassignments. The editor compares conflicts before and after a proposed change so managers can see the trade-offs before saving.
+7. **Growth.** With twice as many employees and brands, I would measure the slowest queries, add indexes where useful and evaluate PostgreSQL for concurrent users.
+8. **Next improvement.** I would prioritize suggesting available backups and testing whether a schedule change creates gaps elsewhere.
+
+[Read the full design notes](docs/design-notes.md).
 
 ## Tests
 
@@ -95,7 +112,7 @@ Run from the repository root:
 python -m pytest -q
 ```
 
-Tests cover calendar rules, required staffing, zero coverage, overlapping shifts, rest days, conflict comparison and the roster generation/editing workflow. The integration test uses a temporary SQLite database, not your application's existing database.
+Tests cover calendar rules, required staffing, zero coverage, overlapping shifts, rest days, conflict comparison and the roster generation/editing workflow. The integration and Streamlit tests use temporary SQLite databases. The Streamlit test opens all eight pages, generates a December roster and checks the conflict report.
 
 ## Roadmap
 
@@ -111,7 +128,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, testing and contribution
 
 ## License
 
-A license has not yet been selected. Contact the maintainer before distributing or reusing the source.
+The project code is available under the [MIT License](LICENSE).
 
 ## Author
 

@@ -37,7 +37,7 @@ def show():
             "SELECT employee_id, name FROM employees"
         )
 
-        options = dict(zip(
+        employee_options = dict(zip(
             employees["employee_id"],
             employees["name"]
         ))
@@ -48,13 +48,13 @@ def show():
             "U": "Unavailable"
         }
 
-        if options:
+        if employee_options:
 
             with st.form("add_leave"):
 
                 employee = st.selectbox(
-                    "Employee", list(options),
-                    format_func=lambda x: options[x]
+                    "Employee", list(employee_options),
+                    format_func=employee_options.__getitem__
                 )
 
                 leave_date = st.date_input("Date")
@@ -155,7 +155,7 @@ def show():
 
         if not holidays.empty:
 
-            options = {
+            holiday_options = {
                 int(row["holiday_id"]):
                 f"{row['holiday_name']} - {row['holiday_date']}"
 
@@ -164,8 +164,8 @@ def show():
 
             selected = st.selectbox(
                 "Holiday to Remove",
-                list(options),
-                format_func=lambda x: options[x]
+                list(holiday_options),
+                format_func=holiday_options.__getitem__
             )
 
             confirm = st.checkbox("Confirm holiday removal")
